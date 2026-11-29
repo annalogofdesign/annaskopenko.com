@@ -43,7 +43,7 @@ export const JOURNEY = [
   },
   {
     key: 'southamerica', status: 'current', x: 10, narrowX: 17, y: 62, narrowY: 65, rot: 1, ink: 'green',
-    note: 'Anna is travelling South America, October to January.',
+    note: 'Anna is traveling South America, October to January.',
     top: 'En ruta', mark: { word: 'South America' }, date: '13 Oct 2026',
     frames: { mixed: 'oval', passport: 'rect', postmark: 'circle' },
   },

@@ -647,6 +647,43 @@ a.case-media { display: block; }
 .case-media--fay,
 .case-media--grab { container-type: inline-size; overflow: hidden; }
 .case-media--fay { background: #3a2e24; }
+/* Fay's thumbnail in layers: the game's diamonds and star sit out of focus around the app. Hovering
+   the row pulls them into focus, and they blur back out when you leave: the case study's arc. In the
+   tile's 1240×800 Figma units, so they hold their place at any width. Blur is in cqw for the same reason */
+/* Each shape is its Figma layer: the box's top-left corner, width and rotation, as fractions of 1240×800 */
+.fay-shape {
+  position: absolute;
+  transform-origin: 0 0;
+  filter: blur(var(--blur));
+  transition: filter 600ms cubic-bezier(0.4, 0, 0.2, 1), translate 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* The box carries the Figma rotation (around its corner); the image inside spins around its own center */
+.fay-shape img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transition: rotate 600ms cubic-bezier(0.4, 0, 0.2, 1), scale 600ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* The blue diamond sits behind the light phone, so everything right of the phone's edge (x 48) is cut */
+.fay-behind { position: absolute; inset: 0; clip-path: inset(0 96.129% 0 -10%); }
+.fay-shape--periwinkle { left: -6.6129%; top: 18.1158%; width: 13.0635%; aspect-ratio: 1; rotate: -15deg; --blur: 0.65cqw; --drift: 0 -0.4cqw; --spin: -12deg; }
+.fay-shape--green { left: 84.6489%; top: 68.5%; width: 24.1935%; aspect-ratio: 1; rotate: 15deg; --blur: 0.8cqw; --drift: 0.4cqw 0.3cqw; --spin: 12deg; }
+.fay-shape--green img { inset: auto; left: 6.169%; top: 14.41%; width: 87.616%; height: auto; }
+.fay-shape--star { left: 89.6774%; top: 47.7303%; width: 13.2742%; aspect-ratio: 164.6 / 158.117; rotate: -19.462deg; --blur: 0.8cqw; --drift: 0.4cqw -0.1cqw; --spin: 24deg; }
+@media (hover: hover) and (pointer: fine) {
+  .case:hover .fay-shape {
+    filter: blur(0.12cqw);
+    translate: var(--drift);
+    transition-duration: 400ms;
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  /* A small overshoot on the way in, so they wobble into place like they've just been picked up */
+  .case:hover .fay-shape img {
+    rotate: var(--spin);
+    scale: 1.06;
+    transition-duration: 550ms;
+    transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .case:hover .fay-shape { translate: none; } .case:hover .fay-shape img { rotate: none; scale: none; } }
 /* The hero's paper grain over the stand-in */
 .case-media--grab {
   background:

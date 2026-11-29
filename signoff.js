@@ -12,7 +12,7 @@ export const MODES = {
   gutter: { label: 'Across the middle', shape: 'passport', size: 200, tilt: 6, dx: -30, dy: 90, psSide: 'right' },
   signature: { label: 'Signature', shape: 'passport', size: 180, tilt: -6, dx: -40, dy: 100, psSide: 'below' },
   rule: { label: 'Tied to the line', shape: 'passport', size: 190, tilt: 8, dx: 0, dy: 0, psSide: 'left' },
-  center: { label: 'Centred below', shape: 'round', size: 170, tilt: -6, dx: 0, dy: 130, psSide: 'below' },
+  center: { label: 'Centered below', shape: 'round', size: 170, tilt: -6, dx: 0, dy: 130, psSide: 'below' },
   // Not pressed over the block: a column of its own, beside the links. dx/dy nudge it within the column
   column: { label: 'Third column', shape: 'passport', stretch: 340, size: 300, tilt: -4, dx: 0, dy: 0, psSide: 'below' },
   // The headline, availability and links stacked on the left; the stamp and P.S. get the right half

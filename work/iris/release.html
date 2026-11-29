@@ -186,9 +186,11 @@ document.fonts.ready.then(()=>{render(0);window.ready=true;});
   const at = new URLSearchParams(location.search).get('t');
   const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let visible = false, raf, last, t = 0;
+  // Played once: it stops on the finished frame, so someone scrolling quickly still sees it
   const loop = (now) => {
     t += last === undefined ? 0 : (now - last) / 1000;
     last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
     render(t);
     raf = requestAnimationFrame(loop);
   };
