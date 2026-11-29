@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transparent;color:#1d2a30;font-family:Manrope,sans-serif;position:relative}
+
+.say{position:absolute;left:150px;top:64px;font-family:Newsreader;font-style:italic;font-weight:300;font-size:32px;line-height:1.2;opacity:0}
+.step{position:absolute;top:140px;width:280px;opacity:0}
+.num{font:500 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:#6a5cff}
+.num.gone{color:#7a868b}
+.what{font-weight:600;font-size:21px;line-height:1.25;margin-top:6px}
+.who{font-family:Newsreader;font-style:italic;font-weight:300;font-size:21px;color:#55636a;height:30px}
+.phone{position:relative;margin-top:14px;width:280px;height:606px;border-radius:36px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(29,42,48,.08),0 24px 48px -20px rgba(29,42,48,.3);outline:1px solid rgba(29,42,48,.10)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:10px 18px;border:3px solid #1d2a30;border-radius:8px;
+  font:600 22px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.12em;color:#1d2a30;background:rgba(249,247,240,.85);opacity:0}
+.caption{position:absolute;left:150px;bottom:36px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7a868b}
+</style></head>
+<body>
+<div class="say" id="say">We didn’t just take the game out. Something better went in first.</div>
+<div id="steps"></div>
+<div class="caption">Fay app · taking the game out · streaks by Tori, goals by Ling, led by me</div>
+
+<script>
+// Rebuild → Remove → Strengthen, as four phones. 280px wide, 60px gaps, from x=150
+const STEPS=[
+  {src:'streak.webp',num:'01 REBUILD',what:'New streaks',who:'designed by Tori'},
+  {src:'game-collection.png',num:'02 REMOVE',what:'Diamonds, stars, free meals',who:'out of the app',gone:true},
+  {src:'goal-new.png',num:'03 STRENGTHEN',what:'Your own goals',who:'pick from a library, by Ling'},
+  {src:'goals-mine.png',num:'03 STRENGTHEN',what:'Edit your goals, see insights',who:'since your last appointment'},
+];
+const X0=150,W=280,GAP=60;
+const $=id=>document.getElementById(id);
+STEPS.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='step';d.id='s'+i;d.style.left=(X0+i*(W+GAP))+'px';
+  d.innerHTML=`<div class="num${s.gone?' gone':''}">${s.num}</div><div class="what">${s.what}</div><div class="who">${s.who}</div>`+
+    `<div class="phone"><img id="img${i}" src="${s.src}" alt="">${s.gone?'<div class="stamp" id="stamp">REMOVED</div>':''}</div>`;
+  $('steps').appendChild(d);
+});
+
+const clamp=v=>Math.max(0,Math.min(1,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out=t=>1-Math.pow(1-t,3);
+const DUR=10;
+window.render=function(t){
+  t=t%DUR;
+  const fade=1-out(seg(t,9.2,9.9));
+  const s=out(seg(t,0,.6))*fade;$('say').style.opacity=s;$('say').style.transform=`translateY(${(1-s)*8}px)`;
+  STEPS.forEach((_,i)=>{
+    const k=out(seg(t,.4+i*.6,1.0+i*.6))*fade, e=$('s'+i);
+    e.style.opacity=k;e.style.transform=`translateY(${(1-k)*16}px)`;
+  });
+  // the game screen drains of colour, then gets stamped
+  const g=out(seg(t,1.8,2.8));
+  $('img1').style.filter=`grayscale(${g}) opacity(${1-.6*g})`;
+  const st=out(seg(t,2.6,3.0))*fade;$('stamp').style.opacity=st;
+  $('stamp').style.transform=`translate(-50%,-50%) rotate(-8deg) scale(${1.25-.25*st})`;
+};
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))])
+  .then(()=>{render(0);window.ready=true;});
+</script>
+<script>
+// Played live on the case study page, over the page's grid paper: scale the 1600×1000 drawing
+// to the frame, run it only while it's on screen, and hold one frame under reduced motion
+(() => {
+  const STILL = 7;
+  const fit = () => { document.body.style.transform = `scale(${innerWidth / 1600})`; };
+  addEventListener('resize', fit);
+  fit();
+  const at = new URLSearchParams(location.search).get('t');
+  const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, raf, last, t = 0;
+  // Twice as fast, and played once: it stops on the finished frame, so someone scrolling quickly still sees it
+  const SPEED = 2;
+  const loop = (now) => {
+    t += last === undefined ? 0 : (now - last) / 1000 * SPEED;
+    last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
+    render(t);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (!window.ready) return requestAnimationFrame(start);
+    if (still) return render(at !== null ? Number(at) : STILL);
+    if (!visible || raf) return;
+    last = undefined;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = undefined; };
+  // A lazy frame can run this script while it's still 300px wide, so fit again once it's laid out and in view
+  addEventListener('load', fit);
+  new IntersectionObserver(([e]) => { fit(); visible = e.isIntersecting; visible ? start() : stop(); })
+    .observe(document.documentElement);
+  start();
+})();
+</script>
+</body></html>

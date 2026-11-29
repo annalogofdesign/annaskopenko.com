@@ -1,0 +1,189 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transparent;color:#1d2a30;font-family:Manrope,sans-serif;position:relative}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+svg{position:absolute;inset:0;overflow:visible}
+.tick{font:500 17px Manrope,sans-serif;fill:#7a868b;font-variant-numeric:tabular-nums}
+.band-label{font:500 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;fill:#6a5cff}
+
+.legend{position:absolute;left:170px;top:92px;display:flex;gap:36px;font-size:19px;color:#1d2a30}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend i{width:26px;height:4px;border-radius:2px;display:block}
+
+.note{position:absolute;opacity:0}
+.note .big{font-weight:600;font-size:68px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.note .say{font-family:Newsreader;font-style:italic;font-weight:300;font-size:27px;line-height:1.2;color:#55636a;margin-top:8px}
+#peak{left:300px;top:200px;width:300px}
+.end{position:absolute;opacity:0;width:270px}
+.end b{display:block;font-weight:600;font-size:21px}
+.end span{display:block;font-family:Newsreader;font-style:italic;font-weight:300;font-size:23px;line-height:1.2;color:#55636a;margin-top:2px}
+#endA{left:1318px;top:600px}
+#endR{left:1318px;top:716px}
+.caption{position:absolute;left:170px;bottom:56px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7a868b}
+</style></head>
+<body>
+<div class="legend" id="legend">
+  <span><i style="background:#6a5cff"></i>App activity, days a month</span>
+  <span><i style="background:#0f9a7e"></i>Rebooking, next visit within 2 months</span>
+</div>
+
+<svg id="chart" width="1600" height="1000">
+  <g id="axes"></g>
+  <rect id="band" fill="#6a5cff" fill-opacity=".07"/>
+  <line id="bandL" stroke="#6a5cff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <line id="bandR" stroke="#6a5cff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 6"/>
+  <text id="bandText" class="band-label">THE GAME IS LIVE</text>
+  <text id="okrText" class="band-label" style="fill:#1d2a30">GAME OUT · OKRS MOVE TO OUTCOMES</text>
+  <clipPath id="reveal"><rect id="revealRect" x="0" y="0" height="1000" width="0"/></clipPath>
+  <g clip-path="url(#reveal)">
+    <path id="rebookHalo" fill="none" stroke="#f9f7f0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="rebook" fill="none" stroke="#0f9a7e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="activityHalo" fill="none" stroke="#f9f7f0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="activity" fill="none" stroke="#6a5cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <circle id="headA" r="8" fill="#6a5cff" stroke="#f9f7f0" stroke-width="3"/>
+  <circle id="headR" r="8" fill="#0f9a7e" stroke="#f9f7f0" stroke-width="3"/>
+  <line id="leadR" stroke="#0f9a7e" stroke-opacity=".5" stroke-width="1.5" stroke-dasharray="3 5"/>
+</svg>
+
+<div class="note" id="peak">
+  <div class="big">+60%</div>
+  <div class="say">more app activity at the peak</div>
+</div>
+<div class="end" id="endA"><b>Activity</b><span>back to where it started</span></div>
+<div class="end" id="endR"><b>Rebooking</b><span>barely moved</span></div>
+
+<div class="caption">Fay app · change vs. before the game · rough monthly figures</div>
+
+<script>
+// Rough monthly figures, Oct 2024 → Oct 2026, read from Fay's Mixpanel and warehouse summaries.
+// Activity: active days a month per in-care patient (pre-game baseline ~7).
+// Rebooking: share of visits followed by another attended visit within 60 days (pre-game ~83%),
+// so it stops two months before the activity line.
+const ACTIVITY=[7.0,7.0,7.0,7.0,7.0,7.1,7.7,8.4,9.1,9.8,10.5,11.0,11.2,11.0,10.9,10.8,10.7,10.6,9.8,8.8,8.3,8.0,7.8,7.6,7.5];
+const REBOOK=[83,83,83,83,83,83.5,84,84,84,84.5,84.5,84.5,85,87,88,88.5,87.5,85.5,85,84.5,84.5,85,84.5];
+const A=ACTIVITY.map(v=>(v/7-1)*100), R=REBOOK.map(v=>(v/83-1)*100);
+const GAME=[5.5,19.0]; // Mar 31 2025 → mid-May 2026 (stars were the last to go); points sit mid-month
+
+const X0=170,X1=1290,YT=200,YB=800,VMIN=-10,VMAX=70,N=24;
+const x=i=>X0+i*(X1-X0)/N, y=v=>YB-(v-VMIN)/(VMAX-VMIN)*(YB-YT);
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+
+// Smooth path through the points (Catmull-Rom → cubic Bézier), gentle tension so peaks stay honest
+function path(vals){
+  const p=vals.map((v,i)=>[x(i),y(v)]);
+  let d=`M${p[0][0]} ${p[0][1]}`;
+  for(let i=0;i<p.length-1;i++){
+    const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2,t=.16;
+    d+=` C${p1[0]+(p2[0]-p0[0])*t} ${p1[1]+(p2[1]-p0[1])*t} ${p2[0]-(p3[0]-p1[0])*t} ${p2[1]-(p3[1]-p1[1])*t} ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+const valueAt=(vals,i)=>{const k=Math.min(Math.max(i,0),vals.length-1),a=Math.floor(k),b=Math.min(a+1,vals.length-1);return vals[a]+(vals[b]-vals[a])*(k-a);};
+
+function setup(){
+  const g=$('axes');
+  for(const v of [0,20,40,60]){
+    el('line',{x1:X0,x2:X1,y1:y(v),y2:y(v),stroke:'#1d2a30','stroke-opacity':v===0?.35:.08,'stroke-width':v===0?1.5:1},g);
+    const t=el('text',{x:X0-16,y:y(v)+6,'text-anchor':'end',class:'tick'},g);
+    t.textContent=v===0?'0':`+${v}%`;
+  }
+  const base=el('text',{x:X0+8,y:y(0)+30,class:'tick'},g);base.textContent='before the game';
+  // x axis: a small tick every month, years labelled at January
+  for(let i=0;i<=N;i++)el('line',{x1:x(i),x2:x(i),y1:YB-4,y2:YB+(i%3===0?8:4),stroke:'#1d2a30','stroke-opacity':.25},g);
+  for(const [i,lab] of [[3,'2025'],[15,'2026']]){const t=el('text',{x:x(i),y:YB+34,'text-anchor':'middle',class:'tick'},g);t.textContent=lab;}
+  el('line',{x1:X0,x2:X1,y1:YB,y2:YB,stroke:'#1d2a30','stroke-opacity':.25},g);
+  // the game band
+  const bx=x(GAME[0]),bw=x(GAME[1])-bx;
+  Object.entries({x:bx,y:YT-40,width:bw,height:YB-YT+40}).forEach(([k,v])=>$('band').setAttribute(k,v));
+  for(const [id,xx] of [['bandL',bx],['bandR',bx+bw]])Object.entries({x1:xx,x2:xx,y1:YT-40,y2:YB}).forEach(([k,v])=>$(id).setAttribute(k,v));
+  $('bandText').setAttribute('x',bx+18);$('bandText').setAttribute('y',YT-14);
+  $('okrText').setAttribute('x',bx+bw+16);$('okrText').setAttribute('y',YT-14);
+  for(const id of ['activity','activityHalo'])$(id).setAttribute('d',path(A));
+  for(const id of ['rebook','rebookHalo'])$(id).setAttribute('d',path(R));
+  // leader from the rebooking line's end to its label
+  const re=[x(R.length-1),y(R[R.length-1])];
+  Object.entries({x1:re[0]+12,x2:1306,y1:re[1],y2:re[1]}).forEach(([k,v])=>$('leadR').setAttribute(k,v));
+  $('endR').style.top=(re[1]-16)+'px';
+  $('endA').style.top=(y(A[N])-44)+'px';
+  // the +60% note sits left of the peak, clear of the rising line
+  const pk=A.indexOf(Math.max(...A));
+  $('peak').style.left=(x(pk)-420)+'px';$('peak').style.top=(y(A[pk])-24)+'px';
+}
+
+const clamp=v=>Math.max(0,Math.min(1,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out=t=>1-Math.pow(1-t,3);
+const inout=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const show=(id,k,dy=10)=>{const e=$(id);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*dy}px)`;};
+
+const DUR=11;
+window.render=function(t){
+  t=t%DUR;
+  const fade=1-out(seg(t,9.8,10.6)); // everything drawn clears before the loop
+  const axes=out(seg(t,0,.6));
+  $('axes').style.opacity=axes;$('legend').style.opacity=axes;
+  const band=out(seg(t,.5,1.1))*fade;
+  for(const id of ['band','bandL','bandR','bandText'])$(id).style.opacity=band;
+  // both lines draw together, left to right, so time reads the same for each
+  const i=N*inout(seg(t,1.1,5.6));
+  $('revealRect').setAttribute('width',x(i)+10);
+  const drawing=i>0&&fade>0;
+  for(const [head,vals,id] of [['headA',A,'activity'],['headR',R,'rebook']]){
+    const h=$(head),ii=Math.min(i,vals.length-1);
+    h.setAttribute('cx',x(ii));h.setAttribute('cy',y(valueAt(vals,ii)));
+    h.style.opacity=drawing?1:0;
+    for(const p of [id,id+'Halo'])$(p).style.opacity=fade;
+  }
+  show('peak',out(seg(i,10.6,12.6))*fade);
+  $('okrText').style.opacity=out(seg(i,GAME[1]-.2,GAME[1]+.8))*fade;
+  show('endR',out(seg(i,R.length-1.4,R.length-.4))*fade);
+  $('leadR').style.opacity=out(seg(i,R.length-1.4,R.length-.4))*fade;
+  show('endA',out(seg(i,N-.9,N))*fade);
+};
+document.fonts.ready.then(()=>{setup();render(0);window.ready=true;});
+</script>
+<script>
+// Played live on the case study page, over the page's grid paper: scale the 1600×1000 drawing
+// to the frame, run it only while it's on screen, and hold one frame under reduced motion
+(() => {
+  const STILL = 8;
+  const fit = () => { document.body.style.transform = `scale(${innerWidth / 1600})`; };
+  addEventListener('resize', fit);
+  fit();
+  // ?t=4.2 holds that moment, for checking a frame
+  const at = new URLSearchParams(location.search).get('t');
+  const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, raf, last, t = 0;
+  // Twice as fast, and played once: it stops on the finished frame, so someone scrolling quickly still sees it
+  const SPEED = 2;
+  const loop = (now) => {
+    t += last === undefined ? 0 : (now - last) / 1000 * SPEED;
+    last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
+    render(t);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (still) return render(at !== null ? Number(at) : STILL);
+    if (!visible || raf) return;
+    last = undefined;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = undefined; };
+  // A lazy frame can run this script while it's still 300px wide, so fit again once it's laid out and in view
+  addEventListener('load', fit);
+  new IntersectionObserver(([e]) => { fit(); visible = e.isIntersecting; visible ? start() : stop(); })
+    .observe(document.documentElement);
+  document.fonts.ready.then(() => { if (window.ready) start(); else requestAnimationFrame(start); });
+})();
+</script>
+</body></html>

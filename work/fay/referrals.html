@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transparent;color:#1d2a30;font-family:Manrope,sans-serif;position:relative}
+
+.phone{position:absolute;top:96px;width:380px;height:823px;border-radius:48px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(29,42,48,.08),0 30px 60px -24px rgba(29,42,48,.28);outline:1px solid rgba(29,42,48,.10);opacity:0}
+.phone img{width:100%;display:block}
+#old{left:400px}#new{left:900px}
+.tag{position:absolute;top:52px;font:500 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:#7a868b;opacity:0}
+#tagOld{left:400px}#tagNew{left:900px}
+
+.ring{position:absolute;border:2px solid #6a5cff;border-radius:16px;opacity:0;pointer-events:none}
+.ring.quiet{border-color:#7a868b;border-style:dashed}
+svg{position:absolute;inset:0;pointer-events:none}
+.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:#6a5cff;border:3px solid #f9f7f0;box-sizing:content-box;margin:-9px 0 0 -9px;opacity:0}
+.dot.quiet{background:#7a868b}
+
+.label{position:absolute;width:300px;opacity:0}
+.label b{display:block;font-weight:600;font-size:22px;line-height:1.25}
+.label span{display:block;font-family:Newsreader;font-style:italic;font-weight:300;font-size:23px;line-height:1.25;color:#55636a;margin-top:4px}
+.label.left{text-align:right}
+#lbNew{width:250px}
+.caption{position:absolute;left:400px;bottom:30px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7a868b}
+</style></head>
+<body>
+<div class="tag" id="tagOld">REFERRALS HOME</div>
+<div class="tag" id="tagNew">INVITE IN ONBOARDING</div>
+<div class="phone" id="old"><img src="referrals-home.webp" alt=""></div>
+<div class="phone" id="new"><img src="onboarding-invite.png" alt=""></div>
+
+<div class="ring" id="ringOld"></div>
+<div class="ring" id="ringNew"></div>
+
+<svg width="1600" height="1000">
+  <path id="lnOld" fill="none" stroke="#6a5cff" stroke-width="2"/>
+  <path id="lnNew" fill="none" stroke="#6a5cff" stroke-width="2"/>
+</svg>
+<div class="dot" id="dotOld"></div><div class="dot" id="dotNew"></div>
+
+<div class="label left" id="lbOld"><b>The link, one tap away</b><span>17% of people who came from Profile copied it</span></div>
+<div class="label" id="lbNew"><b>Support, not a pitch</b><span>bring someone along for the journey</span></div>
+
+<div class="caption">Fay app · referrals home and the invite in onboarding</div>
+
+<script>
+// Referrals home and the onboarding invite. Screens are 750 wide, drawn at 380: every point on them maps through S
+const S=380/750, TOP=96;
+const P={old:400,new:900};
+const at=(phone,x,y)=>[P[phone]+x*S,TOP+y*S];
+const $=id=>document.getElementById(id);
+function box(id,phone,x,y,w,h){const [l,t]=at(phone,x,y);Object.assign($(id).style,{left:l+'px',top:t+'px',width:w*S+'px',height:h*S+'px'});}
+
+function setup(){
+  box('ringOld','old',40,650,672,130);       // referral link field
+  box('ringNew','new',28,985,700,300);       // "Bring someone along" headline and copy
+  const lines=[
+    ['lnOld','dotOld','lbOld',at('old',40,715),[370,0],'left'],
+    ['lnNew','dotNew','lbNew',at('new',728,1135),[1310,0],'right'],
+  ];
+  for(const [ln,dot,lb,[x,y],[lx],side] of lines){
+    const ty=y; // labels sit level with what they point at
+    $(ln).setAttribute('d',`M${x} ${y} L${side==='left'?lx+10:lx-10} ${ty}`);
+    const L=$(ln).getTotalLength();$(ln).style.strokeDasharray=$(ln).getAttribute('stroke-dasharray')||L;$(ln).dataset.L=L;
+    Object.assign($(dot).style,{left:x+'px',top:y+'px'});
+    const e=$(lb);e.style.top=(ty-20)+'px';
+    if(side==='left')e.style.left=(lx-300)+'px';else e.style.left=lx+'px';
+  }
+}
+
+const clamp=v=>Math.max(0,Math.min(1,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out=t=>1-Math.pow(1-t,3);
+function reveal(ring,ln,dot,lb,k){
+  $(ring).style.opacity=k;$(ring).style.transform=`scale(${1.03-.03*k})`;
+  $(ln).style.opacity=k;$(dot).style.opacity=k;
+  $(lb).style.opacity=k;$(lb).style.transform=`translateY(${(1-k)*8}px)`;
+}
+
+const DUR=8;
+window.render=function(t){
+  t=t%DUR;
+  const fade=1-out(seg(t,7.2,7.9));
+  for(const [ph,tag,t0] of [['old','tagOld',0],['new','tagNew',.25]]){
+    const k=out(seg(t,t0,t0+.6));
+    $(ph).style.opacity=k;$(ph).style.transform=`translateY(${(1-k)*14}px)`;$(tag).style.opacity=k;
+  }
+  reveal('ringOld','lnOld','dotOld','lbOld',out(seg(t,1.2,1.8))*fade);
+  reveal('ringNew','lnNew','dotNew','lbNew',out(seg(t,2.2,2.8))*fade);
+};
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))])
+  .then(()=>{setup();render(0);window.ready=true;});
+</script>
+<script>
+// Played live on the case study page, over the page's grid paper: scale the 1600×1000 drawing
+// to the frame, run it only while it's on screen, and hold one frame under reduced motion
+(() => {
+  const STILL = 5;
+  const fit = () => { document.body.style.transform = `scale(${innerWidth / 1600})`; };
+  addEventListener('resize', fit);
+  fit();
+  // ?t=4.2 holds that moment, for checking a frame
+  const at = new URLSearchParams(location.search).get('t');
+  const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, raf, last, t = 0;
+  // Twice as fast, and played once: it stops on the finished frame, so someone scrolling quickly still sees it
+  const SPEED = 2;
+  const loop = (now) => {
+    t += last === undefined ? 0 : (now - last) / 1000 * SPEED;
+    last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
+    render(t);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (!window.ready) return requestAnimationFrame(start);
+    if (still) return render(at !== null ? Number(at) : STILL);
+    if (!visible || raf) return;
+    last = undefined;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = undefined; };
+  // A lazy frame can run this script while it's still 300px wide, so fit again once it's laid out and in view
+  addEventListener('load', fit);
+  new IntersectionObserver(([e]) => { fit(); visible = e.isIntersecting; visible ? start() : stop(); })
+    .observe(document.documentElement);
+  start();
+})();
+</script>
+</body></html>

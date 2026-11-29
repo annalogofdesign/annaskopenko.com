@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transparent;color:#1d2a30;font-family:Manrope,sans-serif;position:relative}
+
+.legend{position:absolute;left:170px;top:80px;display:flex;gap:36px;font-size:19px}
+.legend span{display:flex;align-items:center;gap:10px}
+.legend i{width:22px;height:14px;border-radius:4px;display:block}
+
+.row{position:absolute;left:170px;width:1300px}
+.row .name{font-size:22px;font-weight:600;margin-bottom:12px}
+.row .name em{font-style:normal;font-weight:400;color:#7a868b;margin-left:10px}
+.track{position:relative;height:52px}
+.views,.copies{position:absolute;left:0;top:0;height:52px;border-radius:8px}
+.views{background:rgba(106,92,255,.16)}
+.copies{background:#6a5cff;border-radius:8px 0 0 8px;box-shadow:2px 0 0 #f9f7f0}
+.pct{position:absolute;top:-4px;font-weight:600;font-size:56px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:baseline;gap:14px}
+.pct small{font-family:Newsreader;font-style:italic;font-weight:300;font-size:24px;letter-spacing:0;color:#55636a}
+#rowP{top:160px}#rowH{top:290px}#rowO{top:420px}
+#rowH .pct,#rowO .pct{color:#55636a}
+
+.lesson{position:absolute;left:170px;top:560px;opacity:0}
+.lesson .eyebrow{font:500 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:#6a5cff}
+.lesson .line{font-family:Newsreader;font-style:italic;font-weight:300;font-size:54px;line-height:1.1;letter-spacing:-.01em;margin-top:10px}
+.lesson .why{font-size:21px;line-height:1.4;color:#55636a;margin-top:10px;max-width:900px}
+
+.rule{position:absolute;left:170px;right:130px;top:750px;height:1px;background:rgba(29,42,48,.14);opacity:0}
+.pair{position:absolute;top:780px;opacity:0;display:flex;align-items:baseline;gap:14px}
+.pair .big{font-weight:600;font-size:48px;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.pair .say2{font-family:Newsreader;font-style:italic;font-weight:300;font-size:23px;line-height:1.25;color:#55636a;max-width:330px}
+#pairR{left:170px}#pairE{left:690px}
+#pairE .big{color:#55636a}
+.caption{position:absolute;left:170px;bottom:56px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7a868b}
+</style></head>
+<body>
+<div class="legend" id="legend">
+  <span><i style="background:rgba(106,92,255,.16)"></i>Saw the ask</span>
+  <span><i style="background:#6a5cff"></i>Acted on it</span>
+</div>
+
+<div class="row" id="rowP">
+  <div class="name">Referrals page, from Profile</div>
+  <div class="track"><div class="views" id="vP"></div><div class="copies" id="cP"></div>
+    <div class="pct" id="pP"><span id="nP">0%</span><small>copied their link</small></div></div>
+</div>
+<div class="row" id="rowH">
+  <div class="name">Referrals page, from Home</div>
+  <div class="track"><div class="views" id="vH"></div><div class="copies" id="cH"></div>
+    <div class="pct" id="pH"><span id="nH">0%</span><small>copied their link</small></div></div>
+</div>
+<div class="row" id="rowO">
+  <div class="name">“Invite your support team,” in onboarding</div>
+  <div class="track"><div class="views" id="vO"></div><div class="copies" id="cO"></div>
+    <div class="pct" id="pO"><span id="nO">0%</span><small>sent an invite</small></div></div>
+</div>
+
+<div class="lesson" id="lesson">
+  <div class="eyebrow">WHAT IT TAUGHT US</div>
+  <div class="line">Reach and intent live in different places.</div>
+  <div class="why">Home and onboarding reached the most people, and Home brought in the most links. Profile reached the fewest, but they were three times as likely to share.</div>
+</div>
+
+<div class="rule" id="rule"></div>
+<div class="pair" id="pairR"><div class="big">83%</div><div class="say2">of referred patients booked a first appointment</div></div>
+<div class="pair" id="pairE"><div class="big">77%</div><div class="say2">of everyone else</div></div>
+
+<div class="caption">Fay app · referral asks, by where people saw them · Mixpanel</div>
+
+<script>
+// Referral asks in the Fay app (Fay Client, Mixpanel). Bar length is how many people saw the ask,
+// the solid part is how many acted (copied their link, or sent an invite in onboarding).
+// All three share one scale, so traffic and intent compare honestly.
+const DOORS={P:{seen:1054,acted:180},H:{seen:4383,acted:234},O:{seen:8206,acted:338}};
+const MAXW=1000, scale=MAXW/DOORS.O.seen;
+const $=id=>document.getElementById(id);
+const clamp=v=>Math.max(0,Math.min(1,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out=t=>1-Math.pow(1-t,3);
+const show=(id,k,dy=10)=>{const e=$(id);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*dy}px)`;};
+
+const DUR=11;
+window.render=function(t){
+  t=t%DUR;
+  const fade=1-out(seg(t,10.2,10.9));
+  $('legend').style.opacity=out(seg(t,0,.5));
+  for(const [k,row,t0] of [['P','rowP',.3],['H','rowH',.6],['O','rowO',.9]]){
+    const d=DOORS[k], vw=d.seen*scale, cw=d.acted*scale;
+    $(row).style.opacity=out(seg(t,t0,t0+.4));
+    const kv=out(seg(t,t0+.2,t0+1.6))*fade, kc=out(seg(t,t0+1.6,t0+2.6))*fade;
+    $('v'+k).style.width=vw*kv+'px';
+    $('c'+k).style.width=cw*kc+'px';
+    $('c'+k).style.opacity=kc>0?1:0;
+    $('n'+k).textContent=Math.round(d.acted/d.seen*100*kc)+'%';
+    const p=$('p'+k);p.style.left=(vw*kv+28)+'px';p.style.opacity=out(seg(t,t0+1.4,t0+2))*fade;
+  }
+  show('lesson',out(seg(t,4.0,4.8))*fade,14);
+  $('rule').style.opacity=out(seg(t,5.4,5.9))*fade;
+  show('pairR',out(seg(t,5.6,6.2))*fade);
+  show('pairE',out(seg(t,5.9,6.5))*fade);
+};
+document.fonts.ready.then(()=>{render(0);window.ready=true;});
+</script>
+<script>
+// Played live on the case study page, over the page's grid paper: scale the 1600×1000 drawing
+// to the frame, run it only while it's on screen, and hold one frame under reduced motion
+(() => {
+  const STILL = 8;
+  const fit = () => { document.body.style.transform = `scale(${innerWidth / 1600})`; };
+  addEventListener('resize', fit);
+  fit();
+  // ?t=4.2 holds that moment, for checking a frame
+  const at = new URLSearchParams(location.search).get('t');
+  const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, raf, last, t = 0;
+  // Twice as fast, and played once: it stops on the finished frame, so someone scrolling quickly still sees it
+  const SPEED = 2;
+  const loop = (now) => {
+    t += last === undefined ? 0 : (now - last) / 1000 * SPEED;
+    last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
+    render(t);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (still) return render(at !== null ? Number(at) : STILL);
+    if (!visible || raf) return;
+    last = undefined;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = undefined; };
+  // A lazy frame can run this script while it's still 300px wide, so fit again once it's laid out and in view
+  addEventListener('load', fit);
+  new IntersectionObserver(([e]) => { fit(); visible = e.isIntersecting; visible ? start() : stop(); })
+    .observe(document.documentElement);
+  document.fonts.ready.then(() => requestAnimationFrame(start));
+})();
+</script>
+</body></html>

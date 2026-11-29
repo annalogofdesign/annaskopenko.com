@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transparent;color:#1d2a30;font-family:Manrope,sans-serif;position:relative}
+
+.step{position:absolute;top:150px;width:260px;opacity:0}
+.num{font:500 15px ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.14em;color:#6a5cff}
+.what{font-weight:600;font-size:21px;line-height:1.25;margin-top:6px;height:52px}
+.what em{display:block;font-family:Newsreader;font-style:italic;font-weight:300;font-size:20px;color:#55636a}
+.phone{margin-top:18px;width:260px;height:563px;border-radius:34px;overflow:hidden;background:#36379a;
+  box-shadow:0 1px 2px rgba(29,42,48,.08),0 24px 48px -20px rgba(29,42,48,.3);outline:1px solid rgba(29,42,48,.10)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.arrow{position:absolute;top:500px;width:40px;text-align:center;font-size:24px;color:#7a868b;opacity:0}
+.say{position:absolute;left:70px;top:72px;font-family:Newsreader;font-style:italic;font-weight:300;font-size:32px;line-height:1.2;opacity:0}
+.caption{position:absolute;left:70px;bottom:56px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7a868b}
+</style></head>
+<body>
+<div class="say" id="say">Check off a goal, earn a diamond, collect the right combination, win a free meal.</div>
+<div id="steps"></div>
+<div class="caption">Fay app · the game, as shipped · art direction by me, animation in Rive</div>
+
+<script>
+// The reward loop, left to right. Five 260px phones with 40px gaps, from x=70
+const STEPS=[
+  ['game-home-v2.png','Check off a goal'],
+  ['game-mystery.webp','Earn a mystery diamond'],
+  ['game-cherry.webp','Reveal it'],
+  ['game-collection.png','Collect the right combo'],
+  ['game-free-meal.png','Win a free meal<em>gift card designed by Trung</em>'],
+];
+const X0=70,W=260,GAP=40;
+const $=id=>document.getElementById(id);
+const wrap=$('steps');
+STEPS.forEach(([src,what],i)=>{
+  const d=document.createElement('div');d.className='step';d.id='s'+i;d.style.left=(X0+i*(W+GAP))+'px';
+  d.innerHTML=`<div class="num">0${i+1}</div><div class="what">${what}</div><div class="phone"><img src="${src}" alt=""></div>`;
+  wrap.appendChild(d);
+  if(i<STEPS.length-1){const a=document.createElement('div');a.className='arrow';a.id='a'+i;a.textContent='→';a.style.left=(X0+i*(W+GAP)+W)+'px';wrap.appendChild(a);}
+});
+
+const clamp=v=>Math.max(0,Math.min(1,v));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const out=t=>1-Math.pow(1-t,3);
+const DUR=9;
+window.render=function(t){
+  t=t%DUR;
+  const fade=1-out(seg(t,8.2,8.9));
+  const s=out(seg(t,0,.6))*fade;$('say').style.opacity=s;$('say').style.transform=`translateY(${(1-s)*8}px)`;
+  STEPS.forEach((_,i)=>{
+    const k=out(seg(t,.4+i*.55,1.0+i*.55))*fade, e=$('s'+i);
+    e.style.opacity=k;e.style.transform=`translateY(${(1-k)*16}px)`;
+    if(i<STEPS.length-1)$('a'+i).style.opacity=out(seg(t,.8+i*.55,1.2+i*.55))*fade;
+  });
+};
+Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;}))])
+  .then(()=>{render(0);window.ready=true;});
+</script>
+<script>
+// Played live on the case study page, over the page's grid paper: scale the 1600×1000 drawing
+// to the frame, run it only while it's on screen, and hold one frame under reduced motion
+(() => {
+  const STILL = 6;
+  const fit = () => { document.body.style.transform = `scale(${innerWidth / 1600})`; };
+  addEventListener('resize', fit);
+  fit();
+  const at = new URLSearchParams(location.search).get('t');
+  const still = at !== null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false, raf, last, t = 0;
+  // Twice as fast, and played once: it stops on the finished frame, so someone scrolling quickly still sees it
+  const SPEED = 2;
+  const loop = (now) => {
+    t += last === undefined ? 0 : (now - last) / 1000 * SPEED;
+    last = now;
+    if (t >= STILL) { render(STILL); raf = undefined; return; }
+    render(t);
+    raf = requestAnimationFrame(loop);
+  };
+  const start = () => {
+    if (!window.ready) return requestAnimationFrame(start);
+    if (still) return render(at !== null ? Number(at) : STILL);
+    if (!visible || raf) return;
+    last = undefined;
+    raf = requestAnimationFrame(loop);
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = undefined; };
+  // A lazy frame can run this script while it's still 300px wide, so fit again once it's laid out and in view
+  addEventListener('load', fit);
+  new IntersectionObserver(([e]) => { fit(); visible = e.isIntersecting; visible ? start() : stop(); })
+    .observe(document.documentElement);
+  start();
+})();
+</script>
+</body></html>

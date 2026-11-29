@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+/* Where the app was heading when I left: the Iris home and Progress tab with the iOS 26 glass tab bar.
+   Two phones, 380 wide with a 140px gap, centred, sitting on the page's grid paper */
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+html{background:transparent}
+body{transform-origin:0 0;background:transparent;position:relative}
+/* Both phones share one frame and one shadow */
+.phone{position:absolute;top:88px;width:380px;height:823px;border-radius:48px;overflow:hidden;background:#fff;
+  box-shadow:0 1px 2px rgba(29,42,48,.08),0 30px 60px -24px rgba(29,42,48,.28);outline:1px solid rgba(29,42,48,.10)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+#home{left:350px}
+#progress{left:870px}
+</style></head>
+<body>
+<div class="phone" id="home"><img src="home-glass-flat.png" alt=""></div>
+<div class="phone" id="progress"><img src="progress-glass.webp" alt=""></div>
+<script>
+const fit=()=>{document.body.style.transform=`scale(${innerWidth/1600})`;};
+addEventListener('resize',fit);addEventListener('load',fit);fit();
+</script>
+</body></html>

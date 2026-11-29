@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fay mobile app — Anna Skopenko</title>
+  <meta name="description" content="Designing Fay’s mobile app for care, not just engagement: founding designer on Fay’s app, 0→1. Why we added gamification, and why we took it out.">
+  <link rel="preload" href="../fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/manrope-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body class="cs-page">
+  <a class="skip-link" href="#intro">Skip to the story</a>
+
+  <header class="cs-bar">
+    <div class="container cs-bar-inner">
+      <a class="dock-name" href="../" data-wordmark="0.78">anna skopenko</a>
+      <a class="cs-back" href="../#work">All work</a>
+    </div>
+  </header>
+
+  <!-- The words come from fay.md: tools/build_cases.py rewrites the toc and story blocks below.
+       Edit fay.md, not those blocks. -->
+  <main class="container cs-layout">
+    <aside class="cs-rail">
+      <div class="cs-rail-product">
+        <p class="cs-rail-name">Fay</p>
+        <p>Insurance-covered nutrition care with your own dietitian, on iOS and Android</p>
+      </div>
+      <nav aria-label="On this page">
+        <ol class="cs-toc">
+          <!-- toc -->
+          <li><a href="#intro">Intro</a></li>
+          <li><a href="#a-duolingo-for-healthcare">“A Duolingo for healthcare”</a></li>
+          <li><a href="#the-game-bought-activity-not-care">The game bought activity, not care</a></li>
+          <li><a href="#taking-it-out">Taking it out</a></li>
+          <li><a href="#home-had-the-reach-profile-had-the-intent">Home had the reach, Profile had the intent</a></li>
+          <li><a href="#next-time-substance-first">Next time, substance first</a></li>
+          <!-- /toc -->
+        </ol>
+      </nav>
+      <a class="cs-rail-link" href="https://www.faynutrition.com">faynutrition.com</a>
+    </aside>
+
+    <article class="cs-main" data-eyebrow="02 / Fay mobile app">
+      <!-- story -->
+      <header class="cs-head">
+        <p class="eyebrow">02 / Fay mobile app</p>
+        <h1 class="display cs-title">Designing Fay’s mobile app for care, not just engagement</h1>
+      </header>
+
+      <figure class="cs-figure">
+        <img src="fay/cover.webp" alt="The Fay app before and after: on the left, 2024–2025, the game-era home with diamond counters and a Cherry Diamond reward; a dashed arrow loops to the right, Aug 2026, the redesigned home and Progress tab">
+      </figure>
+
+      <section class="cs-section" id="intro" aria-label="Introduction">
+        <div class="cs-prose">
+          <p>Fay connects people with dietitians covered by their insurance. I joined in April 2024 as the founding designer and designed the Fay mobile app from zero. In my first year, it was my main project, along with improving the dietitian web platform, a major website redesign and help with our Series B, which Goldman Sachs led in 2025.</p>
+          <p>Today the app has 4.9 stars on the App Store from over 7,000 ratings, and 4.7 on Google Play.</p>
+          <details class="cs-more">
+          <summary>What I did for the Series B</summary>
+          <p>I worked closely with our CEO to design the pitch deck and a prototype of the vision for where the Fay app was going. I also worked on a hype video for the CEO, along with various countdown hype LinkedIn posts. As a designer at a startup, I had to constantly learn and expand my skills well beyond my job description. Honestly, those were really fun times! I think I really thrived in such a high-velocity builder environment alongside other people building towards the common vision.</p>
+        </details>
+          <p>We started with the basics, then added a lot of gamification, and later took the game back out.</p>
+        </div>
+      </section>
+
+      <section class="cs-section" id="a-duolingo-for-healthcare" aria-labelledby="a-duolingo-for-healthcare-title">
+        <div class="cs-prose">
+          <h2 class="cs-h" id="a-duolingo-for-healthcare-title">“A Duolingo for healthcare”</h2>
+          <p>My first months went into the basics: appointments, chat with your dietitian, and simple open-ended journaling. Most healthcare apps are, honestly, not great, and I loved the idea of Fay feeling more like Duolingo than a patient portal. So right after, we added a game on top: diamonds for using the app, stars for appointments, and the right combination won you a free meal on Uber Eats.</p>
+          <p>And it worked, at least on paper. Patients went from using the app about 7 days a month to about 11 at the peak, and the share of patients who journaled went from 1 in 5 to 1 in 3.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/game.html" title="Animation: The reward loop in five screens: check off a goal, earn a mystery diamond, reveal it as a Cherry Diamond, collect the right combination of stars and diamonds, and win a free meal on Uber Eats" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>I art-directed the whole reward experience and designed most of the stills, and Akash brought them to life in Rive. I was also strict about keeping assets to a minimum, so the animations stayed light and loaded fast. One example: instead of a separate Rive file for each of our 32 diamond colors, Akash and I built one and changed the colors inside it.</p>
+          <blockquote class="cs-quote"><p>The vision wasn’t the problem, but the ratio was.</p></blockquote>
+          <p>There was a lot of game and not much else. Besides chat and journaling, there wasn’t much to do in the app, so the rewards became the main reason to open it.</p>
+          <details class="cs-more">
+          <summary>How we got there</summary>
+          <p>We studied Duolingo, Monopoly Go and even gambling apps, up to a T. We played Mario Kart (even during offsites) and took notes on every obnoxious (and addicting to some) animation and little trick that keeps you coming back. And even though some of us didn’t like that, we remembered that we are not our users.</p>
+          <p>I wasn’t that experienced in such elaborate animations, but we just needed to get it done somehow. So I interviewed and sent out paid test cases to a few motion design firms and freelancers. Finally, I found Akash, a freelance Rive animator who was really really good and got us most of the way, and later we hired Danny as our full-time motion designer.</p>
+          <p>Looking back, I trusted the gamification vision more than I should have, and I didn’t push back enough on some of the prioritization.</p>
+        </details>
+        </div>
+      </section>
+
+      <section class="cs-section" id="the-game-bought-activity-not-care" aria-labelledby="the-game-bought-activity-not-care-title">
+        <div class="cs-prose">
+          <h2 class="cs-h" id="the-game-bought-activity-not-care-title">The game bought activity, not care</h2>
+          <p>Insurance companies paid Fay for the appointments, and Fay paid the dietitians. Insurers didn’t care that people tapped around the app. They wanted to know if people stayed in care and got healthier.</p>
+          <p>Looking back at the data now, the number that matters for care barely moved: the share of appointments followed by a next visit stayed the same before the game, during it and after it. Meanwhile we gave away tens of thousands of free meals.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="plain" src="fay/activity.html" title="Animation: App activity climbs about 60% while the game is live and falls back to where it started after it ends, while rebooking barely moves the whole time" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>Later on, rewards tied to appointments were also one of a few compliance questions we had to clean up, because Fay can’t incentivize people to get care. And we were getting close to the line.</p>
+          <p>We all started to feel it: the app was asking people to collect things instead of giving them something worth coming back for. After a lot of conversations, we decided as a team to take the game out.</p>
+          <p>And we changed what we measured. Our OKRs moved from activity to real outcomes, and we prioritized the work that would get patients there and help us show it.</p>
+        </div>
+      </section>
+
+      <section class="cs-section" id="taking-it-out" aria-labelledby="taking-it-out-title">
+        <div class="cs-prose">
+          <h2 class="cs-h" id="taking-it-out-title">Taking it out</h2>
+          <p>We didn’t want to just remove things and leave the app emptier. So new streaks went in while the game was still running, and goals got editing and a library as the diamonds, stars and free meals came out.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/takeout.html" title="Animation: Taking the game out in three steps: rebuild, with new streaks designed by Tori; remove, as the diamonds, stars and free meals screen fades to gray and gets stamped Removed; strengthen, with your own goals picked from a library and a My goals page to edit them, with insights since your last appointment, by Ling" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>After the game ended, activity went back to about where it was before the game. Rebooking didn’t move. So we stopped paying for activity, and care didn’t suffer.</p>
+          <p>Meanwhile, the journal showed us what people actually came for. We kept the first version open-ended on purpose: we wanted to learn what people actually used it for before telling them how.</p>
+          <p>And people kept sharing meals: in the journal, in requests, and even as photos in chat (I did the same with my own dietitian). So the journal grew into a Progress tab, and meals became their own kind of entry, camera first, with a calorie and protein estimate. Tori led the design with me as Head of Design, and meal tracking shipped right after I left.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/journal.html" title="Animation: The first journal, open-ended on purpose: a feed of meal photos and notes shared with your dietitian, and a blank new entry with a hint to share meals, symptoms, feelings or workouts. Beside it, what it grew into: the Progress tab, with metrics like weight on top and entries below" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>Not everything we built in its place landed, and that taught me as much. About a quarter of patients opened the goals library, but only about 4% added a goal from it. Browsing isn’t using. It needed more work to be truly useful. And most streaks lasted a day or two. People came to Fay for their dietitian, not for the app around it.</p>
+          <details class="cs-more">
+          <summary>The team behind it</summary>
+          <p>Tori designed the new streak experience, and Ling designed goal editing and the goals library. Both were on my team by then. The design team had grown from just me to four product designers, a motion designer and me, still designing hands-on while leading them. This was the project where I started thinking about the product as a whole, not only how it looked and moved.</p>
+        </details>
+        </div>
+      </section>
+
+      <section class="cs-section" id="home-had-the-reach-profile-had-the-intent" aria-labelledby="home-had-the-reach-profile-had-the-intent-title">
+        <div class="cs-prose">
+          <h2 class="cs-h" id="home-had-the-reach-profile-had-the-intent-title">Home had the reach, Profile had the intent</h2>
+          <p>We grew the honest way: referrals bring in new people instead of squeezing more taps out of the ones we have.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="plain" src="fay/doors.html" title="Animation: Three referral asks on one scale: from Profile, 17% copied their link; from Home, which saw four times the traffic, 5%, though more people in total; the onboarding invite, seen by the most people, 4%. Reach and intent live in different places. Below, 83% of referred patients booked a first appointment, compared to 77% of everyone else" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>Home sent four times the traffic, but people on Profile were three times as likely to share. So when we redesigned the profile page, we made the referral card stand out.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/profile.html" title="Animation: The profile before and after the redesign: before, Refer a friend is one row among settings, and the navigation still has a Challenges tab; after, Invite friends gets its own section right under your dietitian" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p>We also added an invite to onboarding, framed as bringing your support team along on your health journey rather than a referral. It reached the most new users, and about 4% sent an invite.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/referrals.html" title="Animation: The referrals home, with your referral link one tap away, next to the onboarding invite: Bring someone along for the journey" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <details class="cs-more">
+          <summary>How the referrals page came together</summary>
+          <p>Patients could refer friends from September 2025, but there was no real place in the app to do it; it had only lived inside a few flows. The referrals page started in one of our design jams, where Brian, a designer on my team, shaped the first version. Then the project got paused, and by the time we picked it back up, Brian had left. I finished it and redesigned it to match the app’s new style. It shipped in 2026, and a few months later I designed the invite step in onboarding.</p>
+        </details>
+        </div>
+      </section>
+
+      <section class="cs-section" id="next-time-substance-first" aria-labelledby="next-time-substance-first-title">
+        <div class="cs-prose">
+          <h2 class="cs-h" id="next-time-substance-first-title">Next time, substance first</h2>
+          <blockquote class="cs-quote"><p>Build the thing worth coming back to. Then make coming back delightful.</p></blockquote>
+          <p>In the first year, every feature was an expensive bet, so the roadmap went to whoever was most sure. Now we can prototype the features we believe in and let them make their own case. By the time I left, that’s what we were doing: weight tracking had shipped, and meal tracking, which counts your carbs and protein for you, was designed and on its way.</p>
+          <p>At the same time, I was leading <a href="iris.html">Iris</a>, our new design system, and this is where the app was heading with it.</p>
+        </div>
+        <figure class="cs-figure">
+          <iframe class="grid-paper" src="fay/ending.html" title="Animation: Where the Fay app was heading: the redesigned home and Progress tab" loading="lazy" tabindex="-1"></iframe>
+        </figure>
+        <div class="cs-prose">
+          <p class="cs-credits">The app has kept changing since I left in August 2026. The screens here show it as it was then.</p>
+          <p class="cs-credits">Thank you to Tori, Ling, Brian and Trung for all the design contributions along the way, and to Akash and Danny for the most beautifully animated diamonds I’ll ever retire.</p>
+        </div>
+      </section>
+
+      <dl class="cs-meta" aria-label="Project details">
+        <div><dt>Role</dt><dd>Founding designer, then Head of Design</dd></div>
+        <div><dt>Year</dt><dd>2024–2026</dd></div>
+        <div><dt>Project type</dt><dd>Mobile app, 0→1, product strategy</dd></div>
+        <div><dt>Ratings</dt><dd>4.9 on the App Store (7,200+ ratings), 4.7 on Google Play (about 2,000 reviews), as of November 2026</dd></div>
+      </dl>
+      <!-- /story -->
+    </article>
+  </main>
+
+  <nav class="container cs-next" aria-label="More work">
+    <p class="eyebrow">Next</p>
+    <p class="display"><a href="grab.html">03 / Reimagining the Grab homepage for 187+ million&nbsp;users</a></p>
+    <p class="contact-links lede"><a href="../#work">All work</a><a href="mailto:iamannaskopenko@gmail.com">Email me</a></p>
+  </nav>
+
+  <script type="module" src="../brand.js"></script>
+  <script type="module" src="../case.js"></script>
+</body>
+</html>
