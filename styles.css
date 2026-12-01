@@ -801,12 +801,14 @@ a.case-media { display: block; }
 .away {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--side);
-  gap: 32px;
+  /* Wide enough that the text runs as tall as the map, at a comfortable ~60 characters a line */
+  gap: clamp(32px, calc(96 * var(--u)), 96px);
   margin-top: clamp(64px, calc(112 * var(--u)), 112px);
   padding: clamp(32px, calc(64 * var(--u)), 64px) var(--band-pad);
   background: var(--sand);
 }
 .away-copy { display: flex; flex-direction: column; gap: clamp(32px, calc(64 * var(--u)), 64px); }
+.away .lede { font-size: clamp(18px, calc(21 * var(--u)), 21px); }
 .eyebrow--status { display: flex; align-items: center; gap: 12px; }
 /* Same mark as "now" on the map */
 .eyebrow--status::before {
@@ -821,7 +823,10 @@ a.case-media { display: block; }
 /* Stretches to the height of the text beside it. The SVG fits its width and shows more land above and
    below when the box is tall, so no stop or name is ever cropped */
 .away-map-wrap { position: relative; align-self: stretch; min-height: min(470px, calc(var(--side) * 470 / 442)); outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; background: oklch(0.925 0.012 116.8); }
-.away-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Two layers: the land, whose viewBox is the camera, and the marks, which keep one size at any zoom */
+.away-land, .away-map { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: hidden; }
+.away-land .map-land, .away-map .map-frame { vector-effect: non-scaling-stroke; }
+.away-map .map-stop[data-hidden] { opacity: 0; }
 .map-land { fill: oklch(0.965 0.008 116.8); stroke: oklch(0.8 0.015 116.8); stroke-width: 0.75; stroke-linejoin: round; }
 /* Paper grain over the map, so the stamped marks sit on something with a surface */
 .away-map-wrap::after {

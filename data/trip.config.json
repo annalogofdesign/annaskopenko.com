@@ -12,7 +12,8 @@
     {"name": "Salta", "lat": -24.79, "lon": -65.41, "side": "right"},
     {"name": "Cafayate", "lat": -26.07, "lon": -65.98, "side": "right"},
     {"name": "Cachi", "lat": -25.12, "lon": -66.16, "side": "left"},
-    {"name": "Jujuy", "lat": -23.95, "lon": -65.4, "side": "right"}
+    {"name": "Jujuy", "lat": -23.95, "lon": -65.4, "side": "right"},
+    {"name": "Buenos Aires", "lat": -34.6, "lon": -58.38, "side": "right"}
   ],
   "visits": [
     {"place": "Lima", "from": "2026-10-13", "to": "2026-10-15", "stop": "Lima"},
@@ -32,6 +33,10 @@
     {"place": "Cafayate", "area": "Argentina", "from": "2026-11-21", "to": "2026-11-21", "stop": "Cafayate"},
     {"place": "Cachi", "area": "Argentina", "from": "2026-11-22", "to": "2026-11-22", "stop": "Cachi"},
     {"place": "San Salvador de Jujuy", "area": "Jujuy", "from": "2026-11-23", "to": "2026-11-23", "stop": "Jujuy"},
-    {"place": "Purmamarca", "area": "Jujuy", "from": "2026-11-24", "to": "2026-11-24", "stop": "Jujuy"}
+    {"place": "Purmamarca", "area": "Jujuy", "from": "2026-11-24", "to": "2026-11-24", "stop": "Jujuy"},
+    {"place": "Tilcara", "area": "Jujuy", "from": "2026-11-25", "to": "2026-11-26", "stop": "Jujuy"},
+    {"place": "Humahuaca", "area": "Jujuy", "from": "2026-11-27", "to": "2026-11-27", "stop": "Jujuy"},
+    {"place": "Salta", "area": "Argentina", "from": "2026-11-28", "to": "2026-11-30", "stop": "Salta"},
+    {"place": "Buenos Aires", "area": "Argentina", "from": "2026-12-01", "to": "2026-12-01", "stop": "Buenos Aires"}
   ]
 }

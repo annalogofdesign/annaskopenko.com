@@ -1,21 +1,35 @@
-// The trip by date, on the map: drag along a faint line for the whole trip and the map shows where Anna
-// was that day. The route redraws in the order she travelled up to then, the stops she hadn't reached
-// fade, and a ring marks the spot; on the last day the NOW stamp shows instead. Days and places come
-// from data/trip.config.json ("visits"); without JS the map shows the whole route as built.
+// The trip by date, on the map: drag along a faint line for the whole trip and the map shows the route up
+// to that day. The camera frames everything she'd travelled by then, so early days are close up on Peru and
+// it pulls back as the trip grows; a name shows only where it has room, most recent first. A ring marks
+// where she was that day; on the last day the NOW stamp shows instead.
+//
+// tools/build_map.py draws the land once for the whole continent (.away-land, in WORLD units) and a static
+// whole-route map for no-JS. This takes over the marks layer (.away-map): its units are 442 across and as
+// tall as the box, so dots, names and the stamp stay the same size at any zoom. Days and places come from
+// data/trip.config.json ("stops" and "visits").
 
 const NS = 'http://www.w3.org/2000/svg';
 const DAY = 86400000;
-const INSET = 5; // the marker's radius, so the first and last days sit on the line's ends
+const INSET = 5; // the date marker's radius, so the first and last days sit on the line's ends
+
+// Same numbers as tools/build_map.py
+const W = 442, PAD_X = 112, TOP = 80;
+const WORLD = 20, SQUEEZE = Math.cos((25 * Math.PI) / 180), ZOOM_MAX = 3.2;
+const world = (lon, lat) => [(lon + 82) * SQUEEZE * WORLD, (13 - lat) * WORLD];
+const OCEANS = [['Pacific Ocean', world(-81, -19)], ['Atlantic Ocean', world(-52, -40)]];
+const LOCATOR_H = 106;
+const PADS = ['blue', 'navy', 'violet'];
 
 const at = (s) => new Date(s + 'T12:00:00');
 const fmtDay = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-async function loadVisits() {
+async function loadTrip() {
   try {
     const res = await fetch('data/trip.config.json');
-    if (res.ok) return (await res.json()).visits || [];
+    if (res.ok) return await res.json();
   } catch {}
-  return [];
+  return null;
 }
 
 function el(tag, className) {
@@ -26,29 +40,154 @@ function el(tag, className) {
 
 async function init() {
   const wrap = document.querySelector('.away-map-wrap');
+  const land = wrap?.querySelector('.away-land');
   const svg = wrap?.querySelector('.away-map');
-  const visits = await loadVisits();
-  if (!svg || !visits.length) return;
+  const trip = await loadTrip();
+  const visits = trip?.visits || [];
+  if (!land || !svg || !visits.length) return;
+
+  const stops = {};
+  trip.stops.forEach((s, i) => { stops[s.name] = { ...s, i, w: world(s.lon, s.lat) }; });
+  if (!visits.every((v) => stops[v.stop])) return;
+  const used = trip.stops.filter((s) => visits.some((v) => v.stop === s.name)).map((s) => stops[s.name]);
 
   const days = [];
   visits.forEach((v, i) => {
     for (let t = at(v.from); t <= at(v.to); t = new Date(+t + DAY)) days.push({ date: t, visit: i });
   });
   const last = days.length - 1;
+  const stepsTo = (i) => {
+    const out = [];
+    for (let k = 0; k <= days[i].visit; k++) if (out[out.length - 1] !== visits[k].stop) out.push(visits[k].stop);
+    return out;
+  };
 
-  const stops = {};
-  svg.querySelectorAll('.map-pin[data-stop]').forEach((pin) => {
-    const c = pin.querySelector('circle');
-    stops[pin.dataset.stop] = { x: +c.getAttribute('cx'), y: +c.getAttribute('cy'), pin, label: svg.querySelector(`.map-stop[data-stop="${pin.dataset.stop}"]`) };
-  });
-  if (!visits.every((v) => stops[v.stop])) return;
-  const route = svg.querySelector('.map-route');
-  const stamp = svg.querySelector('.map-now-stamp');
-  const here = document.createElementNS(NS, 'circle');
-  here.setAttribute('class', 'map-here');
-  here.setAttribute('r', 12);
-  svg.append(here);
+  const marks = svg.querySelector('.map-marks');
+  const loc = svg.querySelector('.map-locator-g');
+  const frame = loc.querySelector('.map-frame');
+  const [wx0, wy0, ww, wh] = loc.dataset.world.split(' ').map(Number);
+  // A probe for the names' real size: phones set them larger
+  const probe = document.createElementNS(NS, 'text');
+  probe.setAttribute('class', 'map-stop');
+  probe.textContent = 'M';
+  svg.append(probe);
 
+  // The box in marks units; refreshed when the box changes size
+  let H = 470, padBottom = 142, midY = 0, nameScale = 1;
+  const measure = () => {
+    const box = wrap.getBoundingClientRect();
+    if (!box.width) return;
+    const u = W / box.width;
+    H = box.height * u;
+    padBottom = (strip.offsetHeight + 28) * u;
+    midY = (TOP + H - padBottom) / 2;
+    nameScale = parseFloat(getComputedStyle(probe).fontSize) / 13;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H.toFixed(1)}`);
+    loc.setAttribute('transform', `translate(40 ${(H - padBottom - LOCATOR_H - 8).toFixed(1)}) scale(${LOCATOR_H / wh}) translate(${-wx0} ${-wy0})`);
+  };
+
+  // The route up to day i, framed
+  const fit = (i) => {
+    const pts = stepsTo(i).map((n) => stops[n].w);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const s = Math.min(
+      (W - 2 * PAD_X) / Math.max(Math.max(...xs) - Math.min(...xs), 1),
+      (H - TOP - padBottom) / Math.max(Math.max(...ys) - Math.min(...ys), 1),
+      ZOOM_MAX,
+    );
+    return { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2, s };
+  };
+
+  const ink = (i) => { const x = Math.sin(i * 99.7) * 43758.5; return (0.78 + (x - Math.floor(x)) * 0.17).toFixed(2); };
+  const nameWidth = (name, bold) => (name.length * (bold ? 7.6 : 7.1) + 2) * nameScale;
+
+  const draw = (cam, i) => {
+    const st = stepsTo(i), seen = new Set(st), here = st[st.length - 1], today = i === last;
+    const o = ([x, y]) => [W / 2 + (x - cam.x) * cam.s, midY + (y - cam.y) * cam.s];
+    // Place every dot, then push any two that would touch apart (as the build does)
+    const P = used.map((s) => ({ s, p: o(s.w), r: s.name === here && today ? 8.5 : 6.5 }));
+    for (let it = 0; it < 40; it++) {
+      let moved = false;
+      for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) {
+        const A = P[a], B = P[b], gap = A.r + B.r + 4;
+        const dx = B.p[0] - A.p[0], dy = B.p[1] - A.p[1], d = Math.hypot(dx, dy);
+        if (d >= gap) continue;
+        const ux = d ? dx / d : 0, uy = d ? dy / d : 1, push = (gap - d) / 2;
+        A.p = [A.p[0] - ux * push, A.p[1] - uy * push];
+        B.p = [B.p[0] + ux * push, B.p[1] + uy * push];
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    const pos = Object.fromEntries(P.map((q) => [q.s.name, q.p]));
+
+    // Names where they have room, most recent first; never under the header or off the edge
+    const shown = new Set();
+    const boxes = P.map((q) => [q.p[0] - 5, q.p[1] - 5, q.p[0] + 5, q.p[1] + 5]);
+    const hit = (b) => boxes.some((c) => c[0] < b[2] && b[0] < c[2] && c[1] < b[3] && b[1] < c[3]);
+    for (const n of new Set([here, ...[...st].reverse(), ...used.map((s) => s.name)])) {
+      const q = P.find((p) => p.s.name === n), left = q.s.side === 'left', w = nameWidth(n, n === here && today);
+      const x0 = left ? q.p[0] - 8 - w : q.p[0] + 6, box = [x0, q.p[1] - 8 * nameScale, x0 + w + 2, q.p[1] + 7 * nameScale];
+      if (box[0] < 4 || box[2] > W - 4 || q.p[1] < TOP - 18) continue;
+      const own = boxes[P.indexOf(q)];
+      boxes[P.indexOf(q)] = [0, 0, 0, 0];
+      if (!hit(box)) { shown.add(n); boxes.push(box); }
+      boxes[P.indexOf(q)] = own;
+    }
+
+    let out = `<polyline class="map-route" points="${st.map((n) => pos[n].map((v) => v.toFixed(1)).join(',')).join(' ')}" filter="url(#map-ink)"/>`;
+    for (const q of P) {
+      const s = q.s, [x, y] = q.p, now = s.name === here && today, left = s.side === 'left';
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+      const later = seen.has(s.name) ? '' : ' data-later';
+      const lx = x + (left ? -1 : 1) * (now ? 11 : 7.5), anchor = left ? ' text-anchor="end"' : '';
+      const tag = ` data-stop="${s.name}"`;
+      if (now) {
+        const sx = left ? x - 44.2 : x + 10, sy = y - 30.6;
+        out += `<g class="map-pin map-pin--now"${tag} filter="url(#map-ink)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2"/></g>`
+          + `<g class="map-now-stamp" filter="url(#map-ink)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(-7 17.1 8.6)">`
+          + '<rect x="2.2" y="2.2" width="29.8" height="12.8" rx="1.2" class="map-now-stamp-inner"/><rect width="34.2" height="17.2" rx="2.5"/><text x="5" y="11.8">NOW</text></g></g>';
+      } else {
+        out += `<g class="map-pin map-pin--${PADS[s.i % PADS.length]}"${tag}${later} filter="url(#map-ink)" opacity="${ink(s.i)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/></g>`;
+      }
+      out += `<text x="${lx.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="map-stop${now ? ' map-stop--now' : ''}"${tag}${anchor}${later}${shown.has(s.name) ? '' : ' data-hidden'}>${s.name}</text>`;
+    }
+    if (!today) {
+      const [x, y] = pos[here];
+      out += `<circle class="map-here" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12"/>`;
+    }
+    // An ocean's name, where it's on screen and clear of the small continent
+    const locY = H - padBottom - LOCATOR_H - 8, locW = (LOCATOR_H * ww) / wh;
+    for (const [name, w] of OCEANS) {
+      const [x, y] = o(w), wide = name.length * 7 * nameScale;
+      const clear = x + wide < 30 || x > 46 + locW || y < locY - 4 || y - 16 > locY + LOCATOR_H;
+      if (clear && !hit([x, y - 14 * nameScale, x + wide, y + 4]) && x > 10 && x + wide < W - 10 && y > TOP + 10 && y < H - padBottom) out += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="map-ocean">${name}</text>`;
+    }
+    marks.innerHTML = out;
+
+    const vx = cam.x - W / 2 / cam.s, vy = cam.y - midY / cam.s;
+    land.setAttribute('viewBox', `${vx.toFixed(2)} ${vy.toFixed(2)} ${(W / cam.s).toFixed(2)} ${(H / cam.s).toFixed(2)}`);
+    frame.setAttribute('x', vx.toFixed(1));
+    frame.setAttribute('y', vy.toFixed(1));
+    frame.setAttribute('width', (W / cam.s).toFixed(1));
+    frame.setAttribute('height', (H / cam.s).toFixed(1));
+  };
+
+  // The camera eases toward each new day while dragging; keys and reduced motion snap it
+  let value = last, cam = null, target = null, raf = 0, prev = 0;
+  const tick = (t) => {
+    const dt = prev ? t - prev : 16;
+    prev = t;
+    const k = 1 - Math.exp(-dt / 110);
+    const s = Math.exp(Math.log(cam.s) + (Math.log(target.s) - Math.log(cam.s)) * k);
+    cam = { x: cam.x + (target.x - cam.x) * k, y: cam.y + (target.y - cam.y) * k, s };
+    const settled = Math.abs(cam.x - target.x) < 0.05 && Math.abs(cam.y - target.y) < 0.05 && Math.abs(Math.log(cam.s / target.s)) < 0.001;
+    if (settled) cam = target;
+    draw(cam, value);
+    raf = settled ? 0 : requestAnimationFrame(tick);
+  };
+
+  // The date line
   const strip = el('div', 'trip');
   const caption = el('div', 'trip-caption');
   caption.setAttribute('aria-hidden', 'true'); // the slider's value text says the same
@@ -61,7 +200,7 @@ async function init() {
   track.innerHTML = '<span class="track-rail"></span><span class="track-done"></span>';
   const done = track.querySelector('.track-done');
   const pos = (j) => `calc(${INSET}px + (100% - ${2 * INSET}px) * ${j / last})`;
-  // A dot where each stop begins
+  // A dot where each stay begins
   const firsts = days.flatMap((d, j) => (!j || d.visit !== days[j - 1].visit ? [j] : []));
   const dots = firsts.map((j) => {
     const dot = el('span', 'track-stop');
@@ -73,27 +212,19 @@ async function init() {
   track.append(mark);
   strip.append(caption, track);
 
-  let value = last;
-  const draw = (i) => {
+  const go = (i, snap) => {
     value = Math.max(0, Math.min(last, i));
+    target = fit(value);
+    if (snap || reduced.matches || !cam) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      cam = target;
+      draw(cam, value);
+    } else if (!raf) {
+      prev = 0;
+      raf = requestAnimationFrame(tick);
+    }
     const day = days[value], visit = visits[day.visit];
-    const seen = new Set(), path = [];
-    for (let k = 0; k <= day.visit; k++) {
-      const s = stops[visits[k].stop];
-      seen.add(visits[k].stop);
-      if (path[path.length - 1] !== s) path.push(s);
-    }
-    route.setAttribute('points', path.map((s) => `${s.x},${s.y}`).join(' '));
-    for (const [name, s] of Object.entries(stops)) {
-      s.pin.toggleAttribute('data-later', !seen.has(name));
-      s.label?.toggleAttribute('data-later', !seen.has(name));
-    }
-    const s = stops[visit.stop];
-    here.setAttribute('cx', s.x);
-    here.setAttribute('cy', s.y);
-    here.style.display = value === last ? 'none' : '';
-    if (stamp) stamp.style.display = value === last ? '' : 'none';
-
     done.style.width = pos(value);
     mark.style.left = pos(value);
     dots.forEach(({ dot, day: j }) => dot.toggleAttribute('data-later', j > value));
@@ -109,8 +240,8 @@ async function init() {
   };
   track.addEventListener('pointerdown', (e) => {
     track.setPointerCapture(e.pointerId);
-    draw(dayAt(e.clientX));
-    const move = (ev) => { const j = Math.max(0, Math.min(last, dayAt(ev.clientX))); if (j !== value) draw(j); };
+    go(dayAt(e.clientX));
+    const move = (ev) => { const j = Math.max(0, Math.min(last, dayAt(ev.clientX))); if (j !== value) go(j); };
     const up = () => { track.removeEventListener('pointermove', move); track.removeEventListener('pointerup', up); };
     track.addEventListener('pointermove', move);
     track.addEventListener('pointerup', up);
@@ -122,18 +253,18 @@ async function init() {
     if (e.key === 'Home') to = 0;
     if (e.key === 'End') to = last;
     if (e.key === 'PageUp' || e.key === 'PageDown') {
-      // A stop at a time
+      // A stay at a time
       const v = days[value].visit + (e.key === 'PageUp' ? 1 : -1);
       const j = days.findIndex((d) => d.visit === v);
       if (j >= 0) to = j;
     }
-    if (to !== null) { e.preventDefault(); draw(to); }
+    if (to !== null) { e.preventDefault(); go(to, true); }
   });
 
   // Shown until the line is first used, and not again on a later visit
-  let used = false;
-  try { used = localStorage.getItem('trip-hint') === '1'; } catch {}
-  if (!used) {
+  let usedLine = false;
+  try { usedLine = localStorage.getItem('trip-hint') === '1'; } catch {}
+  if (!usedLine) {
     const hint = el('p', 'trip-hint');
     hint.textContent = 'drag to see where I’ve been';
     strip.append(hint);
@@ -147,7 +278,18 @@ async function init() {
   }
 
   wrap.append(strip);
-  draw(last);
+  measure();
+  go(last, true);
+  // A new box size changes how much fits: re-measure and re-frame, without easing
+  let width = 0, height = 0;
+  new ResizeObserver(([e]) => {
+    const { width: w, height: h } = e.contentRect;
+    if (Math.round(w) === width && Math.round(h) === height) return;
+    width = Math.round(w);
+    height = Math.round(h);
+    measure();
+    go(value, true);
+  }).observe(wrap);
 }
 
 init();
