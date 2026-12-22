@@ -135,6 +135,13 @@ async function init() {
       boxes[P.indexOf(q)] = own;
     }
 
+    // The NOW stamp sits above the name, or below it when a neighbor is in the way (phones draw it 1.25× from its foot)
+    const [hx, hy] = pos[here], stampX = stops[here].side === 'left' ? hx - 44.2 : hx + 10, grow = nameScale > 1 ? 1.25 : 1;
+    const stampAt = (y) => [stampX - 1, y + 17.2 - 19 * grow, stampX + 36 * grow, y + 19];
+    const above = hy - 30.6, below = hy + 19;
+    const stampY = !hit(stampAt(above)) || hit(stampAt(below)) ? above : below;
+    if (today) boxes.push(stampAt(stampY));
+
     let out = `<polyline class="map-route" points="${st.map((n) => pos[n].map((v) => v.toFixed(1)).join(',')).join(' ')}" filter="url(#map-ink)"/>`;
     for (const q of P) {
       const s = q.s, [x, y] = q.p, now = s.name === here && today, left = s.side === 'left';
@@ -143,9 +150,8 @@ async function init() {
       const lx = x + (left ? -1 : 1) * (now ? 11 : 7.5), anchor = left ? ' text-anchor="end"' : '';
       const tag = ` data-stop="${s.name}"`;
       if (now) {
-        const sx = left ? x - 44.2 : x + 10, sy = y - 30.6;
         out += `<g class="map-pin map-pin--now"${tag} filter="url(#map-ink)"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8.5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2"/></g>`
-          + `<g class="map-now-stamp" filter="url(#map-ink)"><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(-7 17.1 8.6)">`
+          + `<g class="map-now-stamp" filter="url(#map-ink)"><g transform="translate(${stampX.toFixed(1)} ${stampY.toFixed(1)}) rotate(-7 17.1 8.6)">`
           + '<rect x="2.2" y="2.2" width="29.8" height="12.8" rx="1.2" class="map-now-stamp-inner"/><rect width="34.2" height="17.2" rx="2.5"/><text x="5" y="11.8">NOW</text></g></g>';
       } else {
         out += `<g class="map-pin map-pin--${PADS[s.i % PADS.length]}"${tag}${later} filter="url(#map-ink)" opacity="${ink(s.i)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4"/></g>`;
@@ -157,10 +163,13 @@ async function init() {
       out += `<circle class="map-here" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12"/>`;
     }
     // An ocean's name, where it's on screen and clear of the small continent
+    // which goes away once the map itself shows the whole continent
+    const whole = H / cam.s > wh * 0.9;
+    loc.toggleAttribute('data-hidden', whole);
     const locY = H - padBottom - LOCATOR_H - 8, locW = (LOCATOR_H * ww) / wh;
     for (const [name, w] of OCEANS) {
       const [x, y] = o(w), wide = name.length * 7 * nameScale;
-      const clear = x + wide < 30 || x > 46 + locW || y < locY - 4 || y - 16 > locY + LOCATOR_H;
+      const clear = whole || x + wide < 30 || x > 46 + locW || y < locY - 4 || y - 16 > locY + LOCATOR_H;
       if (clear && !hit([x, y - 14 * nameScale, x + wide, y + 4]) && x > 10 && x + wide < W - 10 && y > TOP + 10 && y < H - padBottom) out += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="map-ocean">${name}</text>`;
     }
     marks.innerHTML = out;

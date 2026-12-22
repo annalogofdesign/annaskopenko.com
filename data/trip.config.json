@@ -13,7 +13,9 @@
     {"name": "Cafayate", "lat": -26.07, "lon": -65.98, "side": "right"},
     {"name": "Cachi", "lat": -25.12, "lon": -66.16, "side": "left"},
     {"name": "Jujuy", "lat": -23.95, "lon": -65.4, "side": "right"},
-    {"name": "Buenos Aires", "lat": -34.6, "lon": -58.38, "side": "right"}
+    {"name": "Buenos Aires", "lat": -34.6, "lon": -58.38, "side": "right"},
+    {"name": "Bariloche", "lat": -41.13, "lon": -71.31, "side": "right"},
+    {"name": "El Chaltén", "lat": -49.33, "lon": -72.89, "side": "right"}
   ],
   "visits": [
     {"place": "Lima", "from": "2026-10-13", "to": "2026-10-15", "stop": "Lima"},
@@ -37,6 +39,8 @@
     {"place": "Tilcara", "area": "Jujuy", "from": "2026-11-25", "to": "2026-11-26", "stop": "Jujuy"},
     {"place": "Humahuaca", "area": "Jujuy", "from": "2026-11-27", "to": "2026-11-27", "stop": "Jujuy"},
     {"place": "Salta", "area": "Argentina", "from": "2026-11-28", "to": "2026-11-30", "stop": "Salta"},
-    {"place": "Buenos Aires", "area": "Argentina", "from": "2026-12-01", "to": "2026-12-01", "stop": "Buenos Aires"}
+    {"place": "Buenos Aires", "area": "Argentina", "from": "2026-12-01", "to": "2026-12-15", "stop": "Buenos Aires"},
+    {"place": "Bariloche", "area": "Patagonia", "from": "2026-12-16", "to": "2026-12-20", "stop": "Bariloche"},
+    {"place": "El Chaltén", "area": "Patagonia", "from": "2026-12-21", "to": "2026-12-22", "stop": "El Chaltén"}
   ]
 }
