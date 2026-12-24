@@ -1236,13 +1236,19 @@ a.case-media { display: block; }
   .case, .about-intro, .away, .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .case-meta, .case-media, .about-copy, .portrait { padding-top: 0; margin-top: 0; }
   .portrait { width: auto; max-width: 480px; margin-left: 0; }
-  /* The map sets its own height from its viewBox; Safari can collapse an aspect-ratio box with only absolute children */
-  .away-map-wrap { max-width: 442px; min-height: 0; align-self: start; }
-  .away-map { position: relative; height: auto; }
+  /* A padded spacer sets the height; Safari can collapse an aspect-ratio box with only absolute children */
+  .away-map-wrap { width: 100%; max-width: 442px; min-height: 0; align-self: start; }
+  .away-map-wrap::before { content: ''; display: block; padding-top: calc(100% * 470 / 442); }
   /* The map scales down on phones; its labels stay readable */
   .map-stop { font-size: 16px; }
   .map-ocean { font-size: 17px; }
   .map-now-stamp { transform-box: fill-box; transform-origin: left bottom; transform: scale(1.25); }
   .hero-nav ul { gap: 10px; font-size: 14px; }
   .hero-nav li + li::before { margin-right: 10px; }
+}
+
+/* Phones: a taller map, so the long north-south route has room for its names */
+@media (max-width: 640px) {
+  .away-map-wrap::before { padding-top: calc(100% * 660 / 442); }
+  .track-stop { width: 3px; height: 3px; }
 }

@@ -121,12 +121,15 @@ async function init() {
     }
     const pos = Object.fromEntries(P.map((q) => [q.s.name, q.p]));
 
+    // Where she is always gets its name: on the left if the right would run off the edge
+    const sideOf = (q) => (q.s.name === here && q.p[0] + 8 + nameWidth(here, today) > W - 4 ? 'left' : q.s.side);
+
     // Names where they have room, most recent first; never under the header or off the edge
     const shown = new Set();
     const boxes = P.map((q) => [q.p[0] - 5, q.p[1] - 5, q.p[0] + 5, q.p[1] + 5]);
     const hit = (b) => boxes.some((c) => c[0] < b[2] && b[0] < c[2] && c[1] < b[3] && b[1] < c[3]);
     for (const n of new Set([here, ...[...st].reverse(), ...used.map((s) => s.name)])) {
-      const q = P.find((p) => p.s.name === n), left = q.s.side === 'left', w = nameWidth(n, n === here && today);
+      const q = P.find((p) => p.s.name === n), left = sideOf(q) === 'left', w = nameWidth(n, n === here && today);
       const x0 = left ? q.p[0] - 8 - w : q.p[0] + 6, box = [x0, q.p[1] - 8 * nameScale, x0 + w + 2, q.p[1] + 7 * nameScale];
       if (box[0] < 4 || box[2] > W - 4 || q.p[1] < TOP - 18) continue;
       const own = boxes[P.indexOf(q)];
@@ -136,7 +139,7 @@ async function init() {
     }
 
     // The NOW stamp sits above the name, or below it when a neighbor is in the way (phones draw it 1.25× from its foot)
-    const [hx, hy] = pos[here], stampX = stops[here].side === 'left' ? hx - 44.2 : hx + 10, grow = nameScale > 1 ? 1.25 : 1;
+    const [hx, hy] = pos[here], stampX = sideOf(P.find((q) => q.s.name === here)) === 'left' ? hx - 44.2 : hx + 10, grow = nameScale > 1 ? 1.25 : 1;
     const stampAt = (y) => [stampX - 1, y + 17.2 - 19 * grow, stampX + 36 * grow, y + 19];
     const above = hy - 30.6, below = hy + 19;
     const stampY = !hit(stampAt(above)) || hit(stampAt(below)) ? above : below;
@@ -144,7 +147,7 @@ async function init() {
 
     let out = `<polyline class="map-route" points="${st.map((n) => pos[n].map((v) => v.toFixed(1)).join(',')).join(' ')}" filter="url(#map-ink)"/>`;
     for (const q of P) {
-      const s = q.s, [x, y] = q.p, now = s.name === here && today, left = s.side === 'left';
+      const s = q.s, [x, y] = q.p, now = s.name === here && today, left = sideOf(q) === 'left';
       if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
       const later = seen.has(s.name) ? '' : ' data-later';
       const lx = x + (left ? -1 : 1) * (now ? 11 : 7.5), anchor = left ? ' text-anchor="end"' : '';
