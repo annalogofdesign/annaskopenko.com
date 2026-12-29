@@ -15,8 +15,7 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The headline “Designer who builds, connecting detailed craft with the bigger picture” on grid paper, surrounded by passport stamps.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/newsreader-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/manrope-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Everything the hero's stamps and the wordmark need, asked for at once instead of one after another -->
   <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +43,7 @@
   }
   </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3e527c63">
 </head>
 <body>
   <a class="skip-link" href="#work">Skip to work</a>
@@ -54,7 +53,7 @@
       <a class="dock-name" href="#top" data-wordmark="0.78">anna skopenko</a>
       <nav aria-label="Sections">
         <ul class="dock-nav">
-          <li><a href="#work"><span class="dock-long">selected </span>work <span class="dock-count" data-count>01 / 03</span></a></li>
+          <li><a href="#work"><span class="dock-long">selected </span>work <span class="dock-count" data-count>01 / 05</span></a></li>
           <li><a href="#about">about</a></li>
           <li><a href="#contact">get in touch</a></li>
         </ul>
@@ -71,7 +70,7 @@
 
     <nav class="hero-nav" aria-label="Primary">
       <ul>
-        <li><a href="#work">selected work 01–03</a></li>
+        <li><a href="#work">selected work 01–05</a></li>
         <li><a href="#about">about</a></li>
         <li><a href="#contact">get in touch</a></li>
       </ul>
@@ -148,7 +147,7 @@
           </div>
         </div>
         <div class="case-media case-media--fay">
-          <img class="tile-photo" src="assets/work/fay-thumb-base.jpg" width="1480" height="955" alt="Fay's home screen in light and dark mode, beside a woman smiling at her phone" loading="lazy">
+          <img class="tile-photo" src="assets/work/fay-thumb-base.webp" width="1480" height="955" alt="Fay's home screen in light and dark mode, beside a woman smiling at her phone" loading="lazy">
           <div class="fay-behind" aria-hidden="true">
             <div class="fay-shape fay-shape--periwinkle"><img src="assets/work/fay-thumb-periwinkle.svg" alt=""></div>
           </div>
@@ -196,7 +195,7 @@
           </div>
         </div>
         <div class="case-media case-media--ridna">
-          <img class="tile-photo" src="assets/work/ridna-cover.jpg" width="1480" height="954" alt="The Ridna wordmark over cherry blossom and an old family portrait" loading="lazy">
+          <img class="tile-photo" src="assets/work/ridna-cover.webp" width="1480" height="954" alt="The Ridna wordmark over cherry blossom and an old family portrait" loading="lazy">
         </div>
       </article>
 
@@ -294,10 +293,13 @@
             <p class="contact-links">
               <span class="contact-email">
                 <a href="mailto:iamannaskopenko@gmail.com">Email me</a>
-                <button class="copy-email" type="button" aria-label="Copy email address" data-copy-email hidden>Copy</button>
+                <button class="copy-email" type="button" aria-label="Copy email address" data-copy-email hidden>
+                  <svg class="contact-icon copy-icon" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="6.25" width="9" height="9" rx="2"/><path d="M11.75 3.6A1.85 1.85 0 0 0 9.9 2.75H4.75a2 2 0 0 0-2 2V9.9c0 .8.35 1.5.85 1.85"/></svg>
+                  <svg class="contact-icon copied-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.6l3.6 3.6 7.4-8"/></svg>
+                </button>
                 <span class="sr-only" role="status" data-copy-status></span>
               </span>
-              <a href="https://www.linkedin.com/in/anna-skopenko/">LinkedIn</a>
+              <a class="contact-out" href="https://www.linkedin.com/in/anna-skopenko/"><span>LinkedIn</span><svg class="contact-icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.75 13.25l8.5-8.5M6.25 4.75h7v7"/></svg></a>
             </p>
           </div>
         </div>
@@ -332,12 +334,13 @@
     </defs>
   </svg>
 
-  <script type="module" src="brand.js"></script>
-  <script type="module" src="hero.js"></script>
-  <script type="module" src="dock.js"></script>
-  <script type="module" src="signoff.js"></script>
-  <script type="module" src="trip.js"></script>
-  <script type="module" src="contact.js"></script>
-  <script type="module" src="press.js"></script>
+  <script type="module" src="brand.js?v=9b95b644"></script>
+  <script type="module" src="hero.js?v=a5243a9e"></script>
+  <script type="module" src="dock.js?v=ca091864"></script>
+  <script type="module" src="signoff.js?v=c651c911"></script>
+  <script type="module" src="trip.js?v=50161f69"></script>
+  <script type="module" src="contact.js?v=6d90e374"></script>
+  <script type="module" src="press.js?v=8f11740e"></script>
+  <script type="module" src="prefetch.js?v=b6d3b4bf"></script>
 </body>
 </html>

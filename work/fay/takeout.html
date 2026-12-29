@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-core.woff2);font-weight:200 800}
 @font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
 *{box-sizing:border-box;margin:0}
 html,body{width:1600px;height:1000px;overflow:hidden}
@@ -30,9 +30,9 @@ body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transpar
 // Rebuild → Remove → Strengthen, as four phones. 280px wide, 60px gaps, from x=150
 const STEPS=[
   {src:'streak.webp',num:'01 REBUILD',what:'New streaks',who:'designed by Tori'},
-  {src:'game-collection.png',num:'02 REMOVE',what:'Diamonds, stars, free meals',who:'out of the app',gone:true},
-  {src:'goal-new.png',num:'03 STRENGTHEN',what:'Your own goals',who:'pick from a library, by Ling'},
-  {src:'goals-mine.png',num:'03 STRENGTHEN',what:'Edit your goals, see insights',who:'since your last appointment'},
+  {src:'game-collection.webp',num:'02 REMOVE',what:'Diamonds, stars, free meals',who:'out of the app',gone:true},
+  {src:'goal-new.webp',num:'03 STRENGTHEN',what:'Your own goals',who:'pick from a library, by Ling'},
+  {src:'goals-mine.webp',num:'03 STRENGTHEN',what:'Edit your goals, see insights',who:'since your last appointment'},
 ];
 const X0=150,W=280,GAP=60;
 const $=id=>document.getElementById(id);

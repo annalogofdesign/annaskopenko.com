@@ -1,4 +1,4 @@
-// "Copy" beside "Email me", for anyone whose browser has no mail app behind mailto links.
+// The copy icon beside "Email me", for anyone whose browser has no mail app behind mailto links.
 // The address is read from the link when it's needed, because Cloudflare scrambles it in the HTML.
 
 const button = document.querySelector('[data-copy-email]');
@@ -17,9 +17,9 @@ if (button && navigator.clipboard) {
       location.href = link.href; // copying was refused, so fall back to the mail app
       return;
     }
-    button.textContent = 'Copied';
+    button.dataset.copied = '';
     status.textContent = `${address} copied`;
     clearTimeout(timer);
-    timer = setTimeout(() => { button.textContent = 'Copy'; status.textContent = ''; }, CONFIRM);
+    timer = setTimeout(() => { delete button.dataset.copied; status.textContent = ''; }, CONFIRM);
   });
 }

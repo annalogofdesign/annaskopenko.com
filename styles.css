@@ -1,32 +1,49 @@
-/* Newsreader (SIL Open Font License), self-hosted: headlines */
+/* Newsreader (SIL Open Font License), self-hosted: headlines. Trimmed to the weights and sizes the site uses, with accents in a file
+   of their own that loads only when a page has one. Full files: design/fonts-source; a new weight means trimming again (HANDOFF) */
 @font-face {
   font-family: "Newsreader";
-  src: url("fonts/newsreader-latin.woff2") format("woff2");
-  font-weight: 200 800;
+  src: url("fonts/newsreader-core.woff2") format("woff2");
+  font-weight: 360 500;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+2010-2015, U+2018-2019, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-accents.woff2") format("woff2");
+  font-weight: 360 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+00A1-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+201A, U+201E, U+2020-2022, U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 @font-face {
   font-family: "Newsreader";
   src: url("fonts/newsreader-latin-ext.woff2") format("woff2");
-  font-weight: 200 800;
+  font-weight: 360 500;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: "Newsreader";
-  src: url("fonts/newsreader-italic-latin.woff2") format("woff2");
-  font-weight: 200 800;
+  src: url("fonts/newsreader-italic-core.woff2") format("woff2");
+  font-weight: 300 400;
   font-style: italic;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range: U+0020-007E, U+00A0, U+00B7, U+2010-2015, U+2018-2019, U+201C-201D, U+2026;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("fonts/newsreader-italic-accents.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+00A1-00B6, U+00B8-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+201A, U+201E, U+2020-2022, U+2030, U+2032-2033, U+2039-203A, U+20AC, U+2122, U+2212;
 }
 @font-face {
   font-family: "Newsreader";
   src: url("fonts/newsreader-italic-latin-ext.woff2") format("woff2");
-  font-weight: 200 800;
+  font-weight: 300 400;
   font-style: italic;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
@@ -944,27 +961,50 @@ a.case-media { display: block; }
   .contact-links a:hover { text-decoration-color: transparent; }
 }
 
-.contact-email { display: inline-flex; align-items: baseline; gap: 12px; }
+/* Each link carries one small line icon: copy beside the email, an arrow on the link that leaves */
+.contact-email,
+.contact-links .contact-out { display: inline-flex; align-items: center; gap: 8px; }
+.contact-links .contact-out { text-decoration: none; }
+.contact-out span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.contact-icon {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.65;
+}
 .copy-email {
   position: relative;
-  min-width: 3.4em; /* holds "Copied" too, so LinkedIn doesn't move */
+  display: grid;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
-  font-size: 0.8em;
-  text-align: start;
-  opacity: 0.65;
   cursor: pointer;
   touch-action: manipulation;
 }
 .copy-email[hidden] { display: none; }
-.copy-email::before { content: ""; position: absolute; inset: -14px -6px; } /* 44px tall to tap */
+.copy-email::before { content: ""; position: absolute; inset: -13px -18px -13px -8px; } /* 44px to tap, clear of both links */
 .copy-email:active { scale: 0.96; }
+/* The two icons share a cell: the check takes the copy icon's place for a moment */
+.copy-email .contact-icon { grid-area: 1 / 1; transition: opacity 150ms ease-out, scale 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.copy-email .copied-icon,
+.copy-email[data-copied] .copy-icon { opacity: 0; scale: 0.8; }
+.copy-email[data-copied] .copied-icon { opacity: 1; scale: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .copy-email { transition: opacity 150ms ease-out, scale 150ms ease-out; }
-  .copy-email:hover { opacity: 1; }
+  .contact-out .contact-icon { transition: opacity 150ms ease-out, translate 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .copy-email:not([data-copied]):hover .copy-icon,
+  .contact-out:hover .contact-icon { opacity: 1; }
+  .contact-out:hover .contact-icon { translate: 2px -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-email .contact-icon { transition: opacity 150ms ease-out; scale: none; }
+  .contact-out:hover .contact-icon { translate: none; }
 }
 
 /* Live: the stamp and its P.S. as one pair under the headline, the links on the right

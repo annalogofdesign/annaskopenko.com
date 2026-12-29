@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
 <style>
-@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-latin.woff2);font-weight:200 800}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../fonts/newsreader-italic-core.woff2);font-weight:200 800}
 @font-face{font-family:Manrope;src:url(../../fonts/manrope-var-latin.woff2) format("woff2");font-weight:200 800}
 *{box-sizing:border-box;margin:0}
 html,body{width:1600px;height:1000px;overflow:hidden}
@@ -27,11 +27,11 @@ body{transform-origin:0 0;-webkit-font-smoothing:antialiased;background:transpar
 <script>
 // The reward loop, left to right. Five 260px phones with 40px gaps, from x=70
 const STEPS=[
-  ['game-home-v2.png','Check off a goal'],
+  ['game-home-v2.webp','Check off a goal'],
   ['game-mystery.webp','Earn a mystery diamond'],
   ['game-cherry.webp','Reveal it'],
-  ['game-collection.png','Collect the right combo'],
-  ['game-free-meal.png','Win a free meal<em>gift card designed by Trung</em>'],
+  ['game-collection.webp','Collect the right combo'],
+  ['game-free-meal.webp','Win a free meal<em>gift card designed by Trung</em>'],
 ];
 const X0=70,W=260,GAP=40;
 const $=id=>document.getElementById(id);
