@@ -694,6 +694,21 @@ a.case-media { display: block; }
     #c3d8c0;
 }
 
+.case-media--ridna { overflow: hidden; background: #2a2218; }
+.case-media--press { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 4%; padding: 5% 6%; overflow: hidden; container-type: inline-size; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); }
+.press-stamp { width: 58cqw; }
+.press-stamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Above the title's row-wide link, so the field can be clicked */
+.press-field { position: relative; z-index: 1; width: min(100%, 280px); }
+.press-field input {
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 1px solid rgb(0 0 0 / 0.25); border-radius: 0;
+  background: var(--bg); color: var(--ink);
+  font: 400 16px/1 var(--sans); letter-spacing: 0.01em; text-align: center;
+}
+.press-field input::placeholder { color: var(--ink); opacity: 0.65; }
+.press-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 /* One blueprint across the tile, in the 620×400 tile's units: a 20 margin all round and between
    the panels, 12 inside them, taken from the title block in the mark's construction drawing.
    .iris-sheet places that drawing so its 970px frame sits exactly on the grid */
@@ -927,6 +942,29 @@ a.case-media { display: block; }
 @media (hover: hover) and (pointer: fine) {
   .contact-links a { transition: text-decoration-color 150ms ease; }
   .contact-links a:hover { text-decoration-color: transparent; }
+}
+
+.contact-email { display: inline-flex; align-items: baseline; gap: 12px; }
+.copy-email {
+  position: relative;
+  min-width: 3.4em; /* holds "Copied" too, so LinkedIn doesn't move */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8em;
+  text-align: start;
+  opacity: 0.65;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.copy-email[hidden] { display: none; }
+.copy-email::before { content: ""; position: absolute; inset: -14px -6px; } /* 44px tall to tap */
+.copy-email:active { scale: 0.96; }
+@media (hover: hover) and (pointer: fine) {
+  .copy-email { transition: opacity 150ms ease-out, scale 150ms ease-out; }
+  .copy-email:hover { opacity: 1; }
 }
 
 /* Live: the stamp and its P.S. as one pair under the headline, the links on the right
